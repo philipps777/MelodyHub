@@ -1,14 +1,19 @@
-*,
-*::before,
-*::after {
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+* {
   box-sizing: border-box;
 }
-
+html,
 body {
   margin: 0;
-  font-family: "Manrope", system-ui, sans-serif;
+  padding: 0;
+  background-color: #10101a;
+  overflow-x: hidden;
 }
 
+.melody-app {
+  overflow-x: clip;
+}
 .melody-app {
   --bg: #10101a;
   --panel: #191927;
@@ -20,6 +25,7 @@ body {
   --b: #60d7e8;
   min-height: 100vh;
   color: var(--text);
+  font-family: Manrope, system-ui, sans-serif;
   background:
     radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--a) 23%, transparent), transparent 38%),
     radial-gradient(ellipse at 90% 18%, color-mix(in srgb, var(--b) 13%, transparent), transparent 34%),
@@ -28,11 +34,30 @@ body {
   padding-bottom: 30px;
 }
 
-.theme-ocean { --a: #38bdf8; --b: #2dd4bf; }
-.theme-sunset { --a: #fb923c; --b: #f472b6; }
-.theme-mint { --a: #34d399; --b: #a3e635; }
-.theme-rose { --a: #f472b6; --b: #c4b5fd; }
-.theme-violet { --a: #a78bfa; --b: #60d7e8; }
+.theme-ocean {
+  --a: #38bdf8;
+  --b: #2dd4bf;
+}
+
+.theme-sunset {
+  --a: #fb923c;
+  --b: #f472b6;
+}
+
+.theme-mint {
+  --a: #34d399;
+  --b: #a3e635;
+}
+
+.theme-rose {
+  --a: #f472b6;
+  --b: #c4b5fd;
+}
+
+.theme-violet {
+  --a: #a78bfa;
+  --b: #60d7e8;
+}
 
 .melody-app button,
 .melody-app input {
@@ -119,6 +144,31 @@ body {
   background: none;
   color: var(--muted);
   font-size: 22px;
+}
+
+.language-switch {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel);
+}
+
+.language-switch button {
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.language-switch button.selected {
+  background: linear-gradient(110deg, var(--a), var(--b));
+  color: #171522;
 }
 
 .theme-button {
@@ -545,48 +595,62 @@ body {
     gap: 10px;
     flex-wrap: wrap;
   }
+
   .brand {
     font-size: 17px;
   }
+
   .search-box {
     order: 3;
     flex-basis: 100%;
     max-width: none;
   }
+
   .theme-button {
-    margin-left: auto;
     padding: 9px 11px;
   }
+
+  .language-switch button {
+    padding: 6px 6px;
+  }
+
   .content {
     padding: 0 16px;
   }
+
   .hero {
     min-height: 260px;
     margin: 22px 0 42px;
     padding: 28px 23px;
   }
+
   .hero-art {
     position: absolute;
     right: -65px;
     opacity: 0.23;
   }
+
   .hero h1 {
     font-size: 43px;
     letter-spacing: -2px;
   }
+
   .section-heading {
     align-items: flex-start;
     flex-direction: column;
   }
+
   .track-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px 13px;
   }
+
   .footer {
     margin-top: 45px;
     flex-wrap: wrap;
     padding: 20px 16px;
   }
+
   .player {
     left: 8px;
     right: 8px;
@@ -594,15 +658,18 @@ body {
     padding: 9px 11px;
     gap: 9px;
   }
+
   .player-track {
     flex: 1;
     max-width: none;
     min-width: 0;
   }
+
   .progress-area {
     max-width: 110px;
     min-width: 75px;
   }
+
   .progress-area span {
     display: none;
   }

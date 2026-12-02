@@ -1,4 +1,15 @@
-export default function Header({ query, onQueryChange, onClearQuery, onResetHome, onChangeTheme }) {
+const LANGUAGES = ["en", "ua", "ru"];
+
+export default function Header({
+  t,
+  language,
+  onLanguageChange,
+  query,
+  onQueryChange,
+  onClearQuery,
+  onResetHome,
+  onChangeTheme,
+}) {
   return (
     <header className="topbar">
       <a
@@ -20,18 +31,32 @@ export default function Header({ query, onQueryChange, onClearQuery, onResetHome
         <input
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
-          placeholder="Найти песню или исполнителя..."
-          aria-label="Поиск музыки"
+          placeholder={t.search}
+          aria-label={t.search}
         />
         {query && (
-          <button type="button" onClick={onClearQuery} aria-label="Очистить поиск">
+          <button type="button" onClick={onClearQuery} aria-label={t.clear}>
             ×
           </button>
         )}
       </label>
 
-      <button type="button" className="theme-button" onClick={onChangeTheme} title="Сменить цветовую тему">
-        <span className="theme-dot" /> Цвет
+      <div className="language-switch" aria-label="Choose language">
+        {LANGUAGES.map((code) => (
+          <button
+            key={code}
+            type="button"
+            className={language === code ? "selected" : ""}
+            onClick={() => onLanguageChange(code)}
+            aria-pressed={language === code}
+          >
+            {code.toUpperCase()}
+          </button>
+        ))}
+      </div>
+
+      <button type="button" className="theme-button" onClick={onChangeTheme} title={t.theme}>
+        <span className="theme-dot" /> {t.theme}
       </button>
     </header>
   );

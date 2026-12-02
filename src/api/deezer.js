@@ -10,10 +10,7 @@ function requestDeezer(path, params = {}) {
       callback: callbackName,
     });
 
-    const timer = setTimeout(
-      () => finish(new Error("Сервис отвечает слишком долго. Попробуйте ещё раз.")),
-      12000
-    );
+    const timer = setTimeout(() => finish(new Error("timeout")), 12000);
 
     function cleanup() {
       clearTimeout(timer);
@@ -24,12 +21,12 @@ function requestDeezer(path, params = {}) {
     function finish(error, data) {
       cleanup();
       if (error) reject(error);
-      else if (data?.error) reject(new Error("Не удалось загрузить музыку. Попробуйте позже."));
+      else if (data?.error) reject(new Error("apiError"));
       else resolve(data);
     }
 
     window[callbackName] = (data) => finish(null, data);
-    script.onerror = () => finish(new Error("Нет соединения с Deezer. Проверьте интернет."));
+    script.onerror = () => finish(new Error("networkError"));
     script.src = `${API}${path}?${query}`;
     document.body.appendChild(script);
   });

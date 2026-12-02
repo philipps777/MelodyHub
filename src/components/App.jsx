@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { getPopularTracks, searchTracks } from "../api/deezer";
+import { translations } from "../i18n/translations";
 import { readFavorites } from "../utils/format";
 import Header from "./Header";
 import Hero from "./Hero";
@@ -11,6 +12,9 @@ const THEMES = ["violet", "ocean", "sunset", "mint", "rose"];
 
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem("melodyhub-theme") || "violet");
+  const [language, setLanguage] = useState(() => localStorage.getItem("melodyhub-language") || "ru");
+  const t = translations[language] || translations.ru;
+
   const [tab, setTab] = useState("popular");
   const [query, setQuery] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
@@ -29,6 +33,10 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem("melodyhub-theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem("melodyhub-language", language);
+  }, [language]);
 
   useEffect(() => {
     localStorage.setItem("melodyhub-favorites", JSON.stringify(favorites));
@@ -51,7 +59,7 @@ export default function App() {
         const result = isSearching ? await searchTracks(query, 24) : await getPopularTracks(24);
         if (!cancelled) setTracks(result.data || []);
       } catch (err) {
-        if (!cancelled) setError(err.message || "Что-то пошло не так.");
+        if (!cancelled) setError(t[err.message] || t.genericError);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -61,7 +69,7 @@ export default function App() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [query, isSearching, isFavorites, favorites, reloadKey]);
+  }, [query, isSearching, isFavorites, favorites, language, reloadKey, t]);
 
   function toggleFavorite(track) {
     setFavorites((old) =>
@@ -84,7 +92,7 @@ export default function App() {
     audio.src = track.preview;
     setCurrent(track);
     setProgress(0);
-    audio.play().catch(() => setError("Не удалось запустить превью. Нажмите Play ещё раз."));
+    audio.play().catch(() => setError(t.playError));
   }
 
   function changeTheme() {
@@ -100,7 +108,7 @@ export default function App() {
   }
 
   return (
-    <div className={`melody-app theme-${theme}`}>
+    <div className={`melody-app theme-${theme}`} lang={language === "ua" ? "uk" : language}>
       <audio
         ref={audioRef}
         onPlay={() => setPlaying(true)}
@@ -110,6 +118,9 @@ export default function App() {
       />
 
       <Header
+        t={t}
+        language={language}
+        onLanguageChange={setLanguage}
         query={query}
         onQueryChange={(value) => {
           setQuery(value);
@@ -124,35 +135,36 @@ export default function App() {
       />
 
       <main className="content">
-        <Hero />
+        <Hero t={t} />
 
         <section className="library">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</span>
+              <span className="eyebrow">{t.collection}</span>
               <h2>
-                {isFavorites ? "Избранное" : isSearching ? "Результаты поиска" : "Популярные треки"}
+                {isFavorites ? t.favorites : isSearching ? t.results : t.popularTracks}
               </h2>
             </div>
-            <nav className="tabs" aria-label="Разделы">
+            <nav className="tabs" aria-label="Sections">
               <button
                 type="button"
                 className={!isFavorites ? "active" : ""}
                 onClick={() => setTab("popular")}
               >
-                Популярное
+                {t.popular}
               </button>
               <button
                 type="button"
                 className={isFavorites ? "active" : ""}
                 onClick={() => setTab("favorites")}
               >
-                Избранное <span>{favorites.length}</span>
+                {t.favorites} <span>{favorites.length}</span>
               </button>
             </nav>
           </div>
 
           <TrackGrid
+            t={t}
             tracks={tracks}
             favorites={favorites}
             current={current}
@@ -169,13 +181,14 @@ export default function App() {
 
       <footer className="footer">
         <span>MelodyHub</span>
-        <span>Музыка для твоего момента</span>
+        <span>{t.footerText}</span>
         <a href="https://www.deezer.com" target="_blank" rel="noreferrer">
-          Данные и превью: Deezer
+          {t.deezer}
         </a>
       </footer>
 
       <PlayerBar
+        t={t}
         current={current}
         playing={playing}
         progress={progress}
